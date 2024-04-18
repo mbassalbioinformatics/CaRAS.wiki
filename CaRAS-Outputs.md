@@ -27,7 +27,7 @@
 
     <b>How does it look like?</b> After <b>00_raw_data_script.sh</b> had been executed, all reads files in your dataset will have been copied into this folder: <b>00_raw_data</b>, compressed into <b>fq.gz</b>, and renamed into something like the preview below, regardless of your initial filenames, fastq formatting or extensions.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/Output/output_3.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_3.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. All these <b>fq.gz</b> files will be immediately deleted at the end of 02_deduplicating_script.sh execution if --deltemp flag is used on CaRAS call. We won’t explain how to open and read these <b>fq.gz</b> files, since if you need us to tell you that, you most probably will not be able to make anything out of the contents in there anyway.
 
@@ -101,7 +101,7 @@
 
 In case of paired-end sequencing, first reads (R1) and second reads (R2), which are in separated files prior to this alignment step, are now aligned into the same reference genome (and normalization organism genome*), and thus no longer separated in two different files. Paired-end files are processed in pairs by <b>bwa mem. There should be one aligned reads file (<b>.aligned.bam</b>), or two* aligned reads files (<b>.aligned.bam</b> and <b>.normapped.bam*</b>), for each processed single-end, or for every two processed paired-end quality-trimmed reads file from folder <b>04_quality_trimming</b>. For every <b>.bam</b> file, an index file (<b>.bam.bai</b>) is generated to assist with subsequent processes downstream. These files will be deleted at the end of <b>06_bwa_mem_aligning_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
-* Only when CaRAS is instructed to normalize the aligned reads
+* *Only when CaRAS is instructed to normalize the aligned reads
 
 12. <b>Alignment score quality filtering</b>. Performed by samtools view. This filter (if set) will remove all reads with alignment score (MAPQ) below a user defined threshold. Reads with suboptimal fit into the genome and/or reads with multiple ambiguous mapped locations can easily be excluded from the reads file using this filter step also. To disable MAPQ filtering, simply remove all flags from the settings table for this step.  
 
@@ -462,7 +462,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     * Pathway (BIOCYC)
     * Pathway (pathwayInteractionDB)  
 
-    If both <b>--goann</b> flag and <b>--pathann</b> flag are used during CaRAS call, both <b>23_go_annotation_script.sh</b> and <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_pathway_annotated.tsv</b> that contains all the information that are gained by running the two scripts one after another:  
+    If both <b>--goann</b> flag and <b>--pathann</b> flag are used during CaRAS call, both <b>23_go_annotation_script.sh</b> and <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_pathway_annotated.tsv</b> that contains all the information that are gained by running the two scripts one after another:
 
     * Biological Process
     * Molecular Function
