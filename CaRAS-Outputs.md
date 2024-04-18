@@ -1,7 +1,7 @@
-## ChIP-AP Graphical Overview
+## CaRAS Graphical Overview
 
 <p align="center">
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/caras_workflow_guide.png>
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/caras_workflow_guide.png>
 </p>
 
 <br>
@@ -15,7 +15,7 @@
 
     <b>How does it look like?</b> After this step is done, which is practically the end of your CaRAS processes if you don’t use the --run flag to run the pipeline immediately, you can see within your designated output directory a single folder named based on your --setname:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_1.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_1.png>  
 
     The left figure shows a dataset with narrow peak type, while the right figure shows a dataset with broad peak type. Note that the peak calling module – folder number 12 – is interchangeable between GEM for narrow peak type and SICER2 for broad peaks. This is because of the significant difference between these 2 peak callers in handling the respective datasets. GEM does a great job for TF’s and SICER2 for broad peaks.  
 
@@ -23,21 +23,21 @@
 
 4. <b>Copying, compressing, and renaming of the raw sequencing reads</b>. In the very beginning, CaRAS makes (in the user-designated output folder) a copy of each unaligned sequence reads file (e.g., fastq), compresses them into a gunzipped file (if not already), and renames them with the prepared new name from step “<b>2. Sample recognition and registration</b>”. If the given inputs are aligned reads (bam files), the pipeline starts at step “<b>12. Sorting and indexing of aligned reads files</b>” (see below) and the copying and renaming are taken over by <b>08_results_script.sh</b> where the original bam files are directly sorted and the pipeline proceeds normally from there.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_2.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_2.png>  
 
     <b>How does it look like?</b> After <b>00_raw_data_script.sh</b> had been executed, all reads files in your dataset will have been copied into this folder: <b>00_raw_data</b>, compressed into <b>fq.gz</b>, and renamed into something like the preview below, regardless of your initial filenames, fastq formatting or extensions.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/Output/output_3.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/Output/output_3.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. All these <b>fq.gz</b> files will be immediately deleted at the end of 02_deduplicating_script.sh execution if --deltemp flag is used on CaRAS call. We won’t explain how to open and read these <b>fq.gz</b> files, since if you need us to tell you that, you most probably will not be able to make anything out of the contents in there anyway.
 
 5. <b>Raw sequencing reads quality assessment</b>. Performed by FastQC. Reads quality assessment is performed to check for duplicates, adapter sequences, base call scores, etc. Assessment results are saved as reports for user viewing. If the final results are not as expected, its worthwhile to go through the multiple QC steps and track the quality of the data as its processed. If the default QC steps aren’t cleaning up the data adequately, you may need to modify some parameters to be more/less stringent with cleanup. From our testing, our default values seem to do a faily adequate job though for most datasets.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_4.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_4.png>  
 
    <b>How does it look like?</b> After <b>01_raw_reads_quality_control_script.sh</b> had been executed, the folder: <b>01_raw_reads_quality_control</b> will contain all these quality assessment reports for every raw reads file in folder <b>00_raw_data</b>, just like below:  
     
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_5.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_5.png>  
 
     The left figure shows a single-end dataset with four ChIP samples and three control samples. The right figure shows a paired-end dataset with two ChIP samples and two control samples, in which every sample consists of two files: the first read (R1), and the second read (R2).  
 
@@ -45,41 +45,41 @@
 
 6. <b>Deduplication of reads</b>. Performed by clumpify from BBMap package. Necessary command line argument is given to clumpify in order to remove optical duplicates and tile-edge duplicates from the reads file in addition to PCR duplicates. Optimization of file compression is also performed by clumpify during deduplication process, in order to minimize storage space and speed up reads file processing.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_6.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_6.png>  
 
     <b>How does it look like?</b> After <b>02_deduplicating_script.sh</b> had been executed, the folder: <b>02_deduplicating</b> will contain all these deduplicated reads files (marked by the extension: <b>.deduped.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_7.png>   
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_7.png>   
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one deduplicated file for each processed raw reads file from folder <b>00_raw_data</b>. Paired-end files are processed in pairs by <b>clumpify</b>. All these <b>deduped.fq.gz</b> files will be deleted at the end of <b>02_deduplicating_script.sh</b> execution if --deltemp flag is used on CaRAS call. 
 
 7. <b>Adapter trimming of reads</b>. Performed by BBDuk from BBMap package. BBDuk scans every read for adapter sequence, based on the reference list adapters given in the command line argument. The standard BBDuk adapter sequence reference list ‘adapter.fa’ is be used as a default in the pipeline. Any sequencing adapter present in the reads is removed. Custom adapter sequence can be used whenever necessary or by modifying the adapter.fa file with your new sequences.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_8.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_8.png>  
 
     <b>How does it look like?</b> After <b>03_adapter_trimming_script.sh</b> had been executed, the folder: <b>03_adapter_trimming</b> will contain all these adapter-trimmed reads files (marked by the extension: <b>.adaptertrimmed.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_9.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_9.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one adapter-trimmed file for each processed deduplicated reads file from folder <b>02_deduplicating</b>. Paired-end files are processed in pairs by <b>bbduk</b>. All these <b>adaptertrimmed.fq.gz</b> files will be deleted at the end of <b>03_adapter_trimming_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
 8. <b>Quality trimming of reads</b>. Performed by trimmomatic. Trimmomatic scans every read trims low quality base calls from reads. Additionally, it scans with a moving window along the read and cuts the remainder of the read when the average quality of base calls within the scanning window drops below the set threshold. Finally, it discards the entirety of a read of it gets too short post-trimming for alignment to reference genome, minimizing the chance of reads being multi-mapped to multiple genomic locations.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_10.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_10.png>  
 
     <b>How does it look like?</b> After <b>04_quality_trimming_script.sh</b> had been executed, the folder: <b>04_quality_trimming</b> will contain all these quality-trimmed reads files (marked by the extension: <b>.qualitytrimmed.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_11.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_11.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one quality-trimmed file for each processed adapter-trimmed reads file from folder <b>03_adapter_trimming</b>. Paired-end files are processed in pairs by <b>trimmomatic</b>. Unpaired reads are separated (saved into <b>unpaired.fq.gz</b> files) from the paired reads (saved into qualitytrimmed.fq.gz files). Only the paired reads (extension: <b>.qualitytrimmed.fq.gz</b>) are processed further in the pipeline. All these <b>qualitytrimmed.fq.gz</b>  and <b>unpaired.fq.gz</b> files will be immediately deleted at the end of <b>04_quality_trimming_script.sh</b> execution if --deltemp flag is used on CaRAS call.  
 
 9. <b>Pre-processed reads quality assessment</b>. Performed by FastQC. Quality assessment is performed to check for the efficiency of cleanup. Results are saved as reports.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_12.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_12.png>  
 
     <b>How does it look like?</b> After <b>05_preprocessed_reads_quality_control_script.sh</b> had been executed, the folder: <b>05_preprocessed_reads_quality_control</b> will contain all these quality assessment reports for every <b>qualitytrimmed.fq.gz</b> file in folder <b>04_quality_trimming</b>, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_13.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_13.png>  
 
     The left figure shows a single-end dataset with four ChIP samples and three control samples. The right figure shows a paired-end dataset with two ChIP samples and two control samples, in which every sample consists of two files: the first read (R1), and the second read (R2).  
 
@@ -87,17 +87,17 @@
 
 10. <b>Reads alignment to reference genome</b>. Performed by the mem algorithm in BWA aligner. Appropriate genome reference for the sample organism is given as a command line argument. The default genome reference is hg38. Precomputed genome references hg38, hg19, mm9, mm10, mm39, dm6, and sacCer3 are downloaded as part of the CaRAS installation process.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_14.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_14.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 10 and 11 are combined below step 11.
 
 11.	<b>Reads alignment to read normalization organism genome</b>. Performed by the mem algorithm in BWA aligner. Appropriate genome reference for the spiked-in or carry-over DNA source organism is given as a command line argument. CaRAS does not perform read normalization as the correct read normalization organism genome has to be chosen carefully by users based on the CUT&RUN assay. Precomputed genome references sacCer3 and eColiK12 are downloaded as part of the CaRAS installation process.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_15.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_15.png>
 
 <b>How does it look like?</b> After <b>06_bwa_mem_aligning_script.sh</b> had been executed, the folder: <b>06_bwa_mem_aligning</b> will contain files which are the reads aligned to the reference organism genome (marked by the extension: <b>.aligned.bam</b>), and to the normalization organism genome (marked by the extension: <b>.normapped.bam*</b>), just like below:
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_16.png>
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_16.png>
 
 In case of paired-end sequencing, first reads (R1) and second reads (R2), which are in separated files prior to this alignment step, are now aligned into the same reference genome (and normalization organism genome*), and thus no longer separated in two different files. Paired-end files are processed in pairs by <b>bwa mem. There should be one aligned reads file (<b>.aligned.bam</b>), or two* aligned reads files (<b>.aligned.bam</b> and <b>.normapped.bam*</b>), for each processed single-end, or for every two processed paired-end quality-trimmed reads file from folder <b>04_quality_trimming</b>. For every <b>.bam</b> file, an index file (<b>.bam.bai</b>) is generated to assist with subsequent processes downstream. These files will be deleted at the end of <b>06_bwa_mem_aligning_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
@@ -105,45 +105,45 @@ In case of paired-end sequencing, first reads (R1) and second reads (R2), which 
 
 12. <b>Alignment score quality filtering</b>. Performed by samtools view. This filter (if set) will remove all reads with alignment score (MAPQ) below a user defined threshold. Reads with suboptimal fit into the genome and/or reads with multiple ambiguous mapped locations can easily be excluded from the reads file using this filter step also. To disable MAPQ filtering, simply remove all flags from the settings table for this step.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_17.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_17.png>  
 
     <b>How does it look like?</b> After <b>07_MAPQ_filtering_script.sh</b> had been executed, the folder: <b>07_MAPQ_filtering</b> will contain all these MAPQ-filtered reads files (marked by the extension: <b>.mapqfiltered.bam</b>), just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_18.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_18.png>  
 
     Again, note that right here the first reads (R1), and the second reads (R2) had both been aligned into the same reference genome by bwa mem in above, and thus no longer separated in two different files. There should be one MAPQ-filtered reads file here for each processed aligned reads file from folder <b>06_bwa_mem_aligning</b>. All these mapqfiltered.bam files will be deleted at the end of <b>07_MAPQ_filtering_script.sh</b> execution if --deltemp flag is used on CaRAS call.   
 
 13. <b>Sorting and indexing of aligned reads files</b>. Performed by samtools sort and samtools index, which do nothing to the aligned reads files other than sorting and indexing, priming the aligned reads files for further processing.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_19.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_19.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 14. <b>Generation of aligned reads bedgraph files</b>. Performed by bamCoverage from the deeptools package. Generates bedgraph files to serve as inputs for peak calling by SEACR. The generated bedgraph files are normalized based on the number of reads successfully aligned to the read normalization organism genome.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_20.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_20.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 15.	<b>Visualization track generation of aligned reads files</b>. Performed by bamCoverage from the deeptools package. Generates bigwig files for quick and simple visualization of reads distribution along the referenced genome using local tools such as IGV. The Coverage tracks can be uploaded to genome browsers such as UCSC, however a track hub needs to be generated – something CaRAS does not do at this stage.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_21.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_21.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 16.	<b>Normalization of aligned reads files</b>. Performed by a custom script, with the help of samtools view and merge modules. Normalizes all aligned read files (.bam) by multiplying every single aligned read with each respective sample’s scaling factor, determined based on the number of reads in that respective sample which are successfully aligned to the read normalization organism genome. Along with this, the same custom script also accordingly normalizes the bedgraph (.bdg) and BigWig (.bw) files of the same sample.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_22.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_22.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 17. <b>ChIP pulldown efficiency assessment</b>. Performed by plotFingerprint from the deeptools package, which generates fingerprint plots. These serve as a quality control figure that shows DNA pulldown efficiency of the ChIP experiment. Refer to the appropriate documentation for details. PNG files are provided for easy viewing, SVG files provided if you want to make HQ versions later for publication.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_23.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_23.png>  
 
 <b>How does it look like?</b> After <b>08_results_script.sh</b> had been executed, the folder: <b>08_results</b> will contain all these sorted reads files (marked by the extension: <b>.bam</b>), a couple merged sorted reads files (marked by the extension: <b>_merged.bam</b>), indices to all the sorted reads files (marked by the extension: <b>.bam.bai</b>), the same sorted reads files re-sorted by name (marked by the extension: <b>.namesorted.bam</b>), BigWig files of all the sorted reads files (marked by the extension: <b>.bw</b>), bedgraph files of all the sorted reads files (marked by the extension: <b>.bdg</b>), fingerprint plot files of all the sorted reads files (in its own folder: <b>fingerprint_plots</b>; marked by the extension: <b>.png</b> and <b>.svg</b>), and all the log files from all the program calls by <b>08_results_script.sh</b>.
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_24.png>
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_24.png>
 
 The sorted <b>.bam</b> files will be normalized if CaRAS is instructed to perform aligned reads normalization which results in <b>.normalized.bam</b>. Otherwise, the .bam file will simply be copy-pasted into <b>.normalized.bam</b> for filename consistency for subsequent processes. The important thing to note here: the fingerprint plots (<b>.svg</b> and <b>.png</b>), normalized BigWig (<b>.normalized.bw</b>) files, bedgraph (<b>.normalized.bdg</b>) files, <b>.namesorted.bam</b> files, and all their merged counterparts and associated index files are generated after the normalization, and thus, also commensurate to the normalization. 
 
@@ -151,29 +151,29 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
 18. <b>Aligned reads quality assessment</b>. Processed by FastQC. Quality assessment is performed to check for the alignment efficiency, such as how many reads failed to be mapped. Assessment results are saved as reports. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_25.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_25.png>
 
     <b>How does it look like?</b> After <b>09_aligned_reads_quality_control_script.sh</b> had been executed, the folder: <b>09_aligned_reads_quality_control</b> will contain all these quality assessment reports for every <b>.bam</b> file in folder <b>08_results</b>, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_26.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_26.png>  
 
     The <b>.zip</b> files contains the individual components to be compiled for the report so you can ignore those. To read the reports, open the .html files. This file is a multitabular file in which you can evaluate how your alignment to reference genome and filtering based on mapping score affected your overall sequencing reads. Comprehensive as it is, explaining the contents in detail would take a whole new guide by itself. Therefore, in case the report is not enough for you: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/.  
 
 19. <b>Peak calling</b>. The same track of aligned reads is scanned for potential protein-DNA binding sites. The process returns a list of enriched regions in various formats.  
     
     <b>MACS</b>  
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_27.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_27.png>  
 
     <b>How does it look like?</b> After <b>11_macs2_peak_calling_script.sh</b> had been executed, the folder: <b>11_macs2_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_28.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_28.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
     MACS2 generates three output files, which all are basically peak lists, but each of these has their own exclusive informations. The file that contains all necessary information relevant to analysis by CaRAS is the one with <b>.narrowPeak</b> extension. The <b>peaks.xls</b> file has the pileup value and peak length information, which tells us about the overall coverage of the corresponding peak region. The <b>summits.bed</b> is simply a list of peak summits coordinates and read depth at that respective 1 base coordinate.
  
 
-    The <b>.narrowPeak</b> file which ChIP-AP utilizes, has the following columns:
+    The <b>.narrowPeak</b> file which CaRAS utilizes, has the following columns:
     1. <b>chrom</b> - Name of the chromosome (or contig, scaffold, etc.).
     2. <b>chromStart</b> - The starting position of the feature in the chromosome or scaffold. The first base in a chromosome is numbered 0.
     3. <b>chromEnd</b> - The ending position of the feature in the chromosome or scaffold. The chromEnd base is not included in the display of the feature. For example, the first 100 bases of a chromosome are defined as chromStart=0, chromEnd=100, and span the bases numbered 0-99.
@@ -187,11 +187,11 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>GEM</b>
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_29.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_29.png>
 
     <b>How does it look like?</b> After <b>12_gem_peak_calling_script.sh</b> had been executed, the folder: <b>12_gem_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_30.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_30.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -204,7 +204,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     The increased accuracy provided by GEM motif enrichment analysis is not as crucial in single-cell analysis mode. Moreover, the motif enrichment analysis takes most of the processing time, which usage is untenable when numerous single cell samples are involved. Therefore, it will be bypassed and the analysis will carry on with <b>[setname]_GEM_GPS_events.txt</b> instead of <b>[setname]_GEM_GEM_events.txt</b>.
  
 
-    The <b>_GEM_events.txt</b> file which ChIP-AP utilizes, has the following columns:  
+    The <b>_GEM_events.txt</b> file which CaRAS utilizes, has the following columns:  
     1. <b>Location</b> - The genome coordinate of this binding event
     2. <b>IP binding strength</b> - The number of IP reads associated with the event
     3. <b>Control binding strength</b> - the number of control reads in the corresponding region
@@ -221,15 +221,15 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>HOMER</b>  
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_31.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_31.png>  
 
     <b>How does it look like?</b> After <b>13_homer_peak_calling_script.sh</b> had been executed, the folder: <b>13_homer_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_32.png> 
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_32.png> 
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).  
 
-    The </b>HOMER.peaks</b> file which CHIP-AP utilizes, has the following columns:  
+    The </b>HOMER.peaks</b> file which ChIP-AP utilizes, has the following columns:  
 
     1. <b>PeakID</b> - Unique name for each peak
     2. <b>chr</b> - Chromosome where peak is located
@@ -249,15 +249,15 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>Genrich</b>
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_33.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_33.png>
 
     <b>How does it look like</b>? After <b>14_genrich_peak_calling_script.sh</b> had executed, the folder: <b>14_genrich_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_34.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_34.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
-    The <b>.narrowPeak</b> file which ChIP-AP utilizes, has the following columns:
+    The <b>.narrowPeak</b> file which CaRAS utilizes, has the following columns:
 
     1. <b>chrom</b> - Name of the chromosome (or contig, scaffold, etc.).
     2. <b>chromStart</b> - The starting position of the feature in the chromosome or scaffold. The first base in a chromosome is numbered 0.
@@ -272,11 +272,11 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>SICER2</b>
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_35.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_35.png>
 
     <b>How does it look like?</b> After <b>15_seacr_peak_calling_script.sh</b> had been executed, the folder: <b>15_seacr_peak_calling</b> will contain all these files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_36.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_36.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -292,11 +292,11 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>SICER2</b>
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_37.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_37.png>  
 
     <b>How does it look like?</b> After <b>16_sicer2_peak_calling_script.sh</b> had been executed, the folder: <b>16_sicer2_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_38.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_38.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (top figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (bottom figure).
 
@@ -307,23 +307,23 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     * <b>[setname]_chip_merged-W*-G*-islands-summary</b>: summary of all candidate islands with their statistical significance. It is a tab-separated-values file that has the following columns format: <b>chrom, start, end, ChIP_island_read_count, CONTROL_island_read_count, p_value, fold_change, FDR_threshold</b>.
     * <b>[setname]_chip_merged-W*-G*-FDR*-island.bed</b>: delineation of significant islands filtered by false discovery rate (FDR). It has the following format: <b>chrom, start, end, read-count</b>.  
 
-    The file that contains all necessary information relevant to analysis by ChIP-AP is the one with <b>[setname]_chip_merged-W*-G*-islands-summary</b>.
+    The file that contains all necessary information relevant to analysis by CaRAS is the one with <b>[setname]_chip_merged-W*-G*-islands-summary</b>.
 
 20. <b>Peaks merging</b>. Performed by a custom script and HOMER’s mergePeaks. The custom script reformats necessary peak caller outputs into HOMER region list format. mergePeaks looks for overlaps between the regions in the four peak caller outputs and lists the merged regions in multiple files based on the peak caller(s) that calls them. These multiple files are then concatenated together into a single regions list file.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_39.png> 
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_39.png> 
 
     <b>How does it look like?</b> After <b>21_peaks_merging_script.sh</b> had executed, the folder: <b>21_peaks_merging</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_40.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_40.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object, generating one set of peak merging results (above figure). In single-cell analysis, samples are regarded as different objects, generating one set of peak merging results from every sample (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_41.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_41.png>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_42.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_42.png>  
 
-    ChIP-AP takes the input files described above, then generates the four tab-separated-values files <b>MACS2</b>, <b>GEM</b>, <b>HOMER</b>, <b>Genrich</b>, <b>SEACR</b>, and <b>SICER2</b> which are lists of peaks detected by their respective peak caller.  
+    CaRAS takes the input files described above, then generates the four tab-separated-values files <b>MACS2</b>, <b>GEM</b>, <b>HOMER</b>, <b>Genrich</b>, <b>SEACR</b>, and <b>SICER2</b> which are lists of peaks detected by their respective peak caller.  
 
     With <b>MACS2</b>, <b>GEM</b>, <b>HOMER</b>, <b>Genrich</b>, <b>SEACR</b>, and <b>SICER2</b> as the input peak list, HOMER mergePeaks generates separate files based on overlapping peaks for each set of peaks: <b>21_peaks_merging/[setname]_merged_peaks*</b>, where * is the combination of peak callers where the listed peaks in are found in. Files with certain peak callers combinations that contains zero peak will be non-existent in this folder, so don’t be alarmed if, for example, you cannot find <b>[setname]_merged_peaks_MACS2_GEM file</b>. That simply means that there is no peak that is detected ONLY by MACS2 and GEM, just like what we can see from the example above.  
 
@@ -331,13 +331,13 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     The resulting multiple <b>21_peaks_merging/[setname]_merged_peaks*</b> files are then concatenated together into a single list file <b>[setname]_all_peaks_concatenated.tsv</b> by <b>22_peaks_processing_script.sh</b> (the subsequent script in the pipeline), and saved in folder <b>22_peaks_processing</b>  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_43.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_43.png>
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 21. <b>Peaks annotation</b>. Performed by annotatePeaks from HOMER package. Each region in the concatenated list is annotated based on its genomic location for the genome specified. The process returns the same list of regions, with each entry row appended with various information pertaining to the gene name, database IDs, category, and instances of motif (if HOMER known motif matrix file is provided to CaRAS), etc.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_44.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_44.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
@@ -345,45 +345,45 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     In addition, the custom-made script also makes some reformatting and provides additional information necessary for downstream analysis.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_45.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_45.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 23. <b>Peak feature extraction</b>. Performed by a custom script. Only for single-cell analysis. Gene ontology and pathway enrichment analysis are performed on each single cell sample, generating enriched terms ranked lists derived from various available databases. The similarity values between all possible combinations of two samples are calculated based on their distinct enriched terms ranked lists, using the rank-biased overlap (RBO) method, generating a distance matrix. These feature values provide distinctive signature of each sample, which will help unsupervised clustering algorithm to identify, measure, and group all the samples based on GO terms and pathways profile similarity.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_46.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_46.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 24.	<b>Sample clustering</b>. Performed by a custom script. Only for single-cell analysis. Based on the extracted features from the peak feature extraction step, this step projects the generated distance matrix onto a two-dimensional plane using the multidimensional scaling algorithm (MDS). After projection, samples are clustered into groups with spectral clustering. The 2D projection of the distance-based datapoints is visualized, color-labelled accordingly to the group the samples are assigned to, for users to examine whether they are appropriately segregated. When not explicitly provided by the user in the command line, CaRAS determines the optimal number of clusters by finding the eigenvalues and their associated eigen vectors followed by identifying the maximum gap which corresponds to the number of clusters by eigengap heuristic. These groups will be regarded as distinct cell populations and undergo identical but separate downstream analyses. CaRAS’s cluster-based multiple analyses are aimed to provide more accurate and specific results for every different cell population, which is one of the main advantages of single-cell analysis over the typical bulk analysis for DNA-protein interactions.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_47.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_47.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 25. <b>Irreproducibility rate (IDR) calculation</b>. Performed by a custom script plugged to IDR module. Only for bulk analysis. The IDR module compares two different peak sets and assigns to each listed peak in both peak sets an irreproducibility rate (IDR) value based on that peak’s capacity to be recalled by the other peak set. IDR value of each peak listed in the full (union) peak list ([setname]_all_peaks_calculated.tsv) was obtained by pairing it against every individual peak caller sets, followed by calculating the pair-wise -logIDR values, then summing them all up, and finally converting it into a final IDR value. The final IDR value shows the chance of a finding (i.e., the peak) being unable to be reproduced by different peak calling algorithms. This step reprocesses the peak list [setname]_all_peaks_calculated.tsv, augment the table with relevant IDR values, and re-save it under the same file name. For more details about IDR calculation method, see the IDR module documentation.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_48.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_48.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 26. <b>Peak statistics summary</b>. Performed by a custom script designed for quality assessment of called peaks. Returns a summary text file containing information pertaining to the peak read depth, peak fold enrichment, known motif hits, and positive peak hits (based on known motif presence), in each peak set along the continuum between single peak callers and the absolute consensus of all four peak callers.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_49.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_49.png>  
 
     <b>How does it look like?</b> After <b>22_peaks_processing_script.sh</b> had executed, the folder: <b>22_peaks_processing</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_50.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_50.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object, generating one set of peak processing results (above figures). In single-cell analysis, samples are regarded as different objects, generating one set of peak processing results from every sample (below figures), on top of other clustering-replated files that lead to the different sample grouping.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_51.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_51.png>
 
     In bulk analysis, the end of step 20 concatenates all peak caller combinations peak list files into one file: <b>[setname]_all_peaks_concatenated.tsv</b>, followed by annotation in step 21 that generates the file: <b>[setname]_all_peaks_annotated.tsv</b>, followed by fold change and IDR calculation in step 22 and 25 that generates the file: <b>[setname]_all_peaks_calculated.tsv</b>. Step 26 reads the resulting file <b>[setname]_all_peaks_calculated.tsv</b> and generates a statistics summary file <b>[setname]_peak_caller_combinations_statistics.tsv</b>.
 
     In single-cell analysis, the end of step 20 concatenates all peak caller combinations peak list files from each sample into one file: <b>[setname]_[rep#]_all_peaks_concatenated.tsv</b>. The same procedure follows, generating the file: <b>[setname]_[rep#]_all_peaks_annotated.tsv</b>, followed by the file: <b>[setname]_[rep#]_all_peaks_calculated.tsv</b>. Afterwards, CaRAS single-cell analysis skips IDR calculation and proceeds with peak feature extraction (step 23), performing GO or pathway enrichment analysis on selected peak set of each sample (<b>[setname]_[rep#]_[#caller].tsv</b>) which generates results within a folder dedicated to each sample (<b>[setname]_[rep#]_[#caller]_gene_ontology</b>). This will then be followed by sample clustering (step 24) which segregates the numerous samples into a few groups. The file: <b>[setname]_[peakset]_[GO / pathway database]_Term_Ranking_RBO_Distance_MDS_Spectral_Clustering.png</b> provides a view of the clustering results of all samples. Meanwhile: <b>[setname]_[peakset]_[GO / pathway database]_Term_Ranking_RBO_Distance_MDS_Spectral_Clustering.tsv</b> provides the information regarding which sample was clustered into which group. Peak lists of samples which belong to the same group are concatenated into: <b>[setname]_[peakset]_[GO / pathway database]_[group#]_all_peaks_clustered.tsv</b> for further downstream processing, starting immediately with GO or pathway enrichment analysis on the concatenated peak list, which results represent each whole group and saved in folder: <b>[setname]_[peakset]_[GO / pathway database]_[group#]_gene_ontology</b>. Later down the workflow, the concatenated-by-group peak lists are the ones processed in motif enrichment analyses, which results should reveal the potential DNA-binding motif of the target protein in their own respective sample group. Peak caller statistics for each and every sample will be too much details in single-cell analysis, therefore the step will be omitted in this case.
 
-    While HOMER annotatePeaks is working on annotating our concatenated peak list, it also performs a gene ontology enrichment analysis which generates several tab-separated-values text files as depicted in the right figure. Each of these files contains ranked list of enriched terms coming from specific genome ontology or pathway database. As ChIP-AP will only further append <b>[setname]_peak_caller_combinations_statistics.tsv</b> with terms from certain databases (optional; activated by <b>--goann</b> and/or <b>--pathann</b> flag), not all files generated here will be used further in the pipeline. The files used are <b>biological_process.txt, molecular_function.txt, cellular_component.txt, interactions.txt, cosmic.txt, kegg.txt, biocyc.txt, pathwayInteractionDB.txt, reactome.txt, smpdb.txt, and wikipathways.txt</b>.
+    While HOMER annotatePeaks is working on annotating our concatenated peak list, it also performs a gene ontology enrichment analysis which generates several tab-separated-values text files as depicted in the right figure. Each of these files contains ranked list of enriched terms coming from specific genome ontology or pathway database. As CaRAS will only further append <b>[setname]_peak_caller_combinations_statistics.tsv</b> with terms from certain databases (optional; activated by <b>--goann</b> and/or <b>--pathann</b> flag), not all files generated here will be used further in the pipeline. The files used are <b>biological_process.txt, molecular_function.txt, cellular_component.txt, interactions.txt, cosmic.txt, kegg.txt, biocyc.txt, pathwayInteractionDB.txt, reactome.txt, smpdb.txt, and wikipathways.txt</b>.
 
     At this point, the results are actually ready to for your to view and analyze as they already have the essential information typically needed for ChIP-seq analysis. More details are described in the section below: <b>Main Pipeline Output - Final Analysis Table</b>. Here is a quick summary of what these are and why are they relevant to your analysis.  
 
@@ -436,25 +436,25 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
 27. <b>(Optional) Downstream analysis: Gene ontology enrichment</b>. Each peak in the concatenated list is appended with all the gene ontology terms associated with its gene annotation. The gene ontology terms are derived from biological processes, molecular functions, and cellular compartments databases. This enables list filtering based on the gene ontology terms of the study’s interest. Due to the high verbosity of the results, and thus large file sizes, this step is omitted from single-cell analysis.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_52.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_52.png>
 
 28. <b>(Optional) Downstream analysis: Pathway enrichment</b>. Each peak in the concatenated list is appended with all the related biological pathways associated with its gene annotation. The biological pathway terms are derived from KEGG, SMPDB, Biocyc, Reactome, Wikipathways, and pathwayInteractionDB databases. This enables list filtering based on the biological pathways of the study’s interest. Additionally, this analysis also adds other terms pertaining to known interactions with common proteins and known gene mutations found in malignant cases, derived from common protein interaction and COSMIC databases, respectively. Due to the high verbosity of the results, and thus large file sizes, this step is omitted from single-cell analysis.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_53.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_53.png>
 
     <b>How does it look like?</b> After <b>23_go_annotation_script.sh</b> had executed, the folder: <b>23_supplementary_annotations</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_54.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_54.png>
 
     There is no output files difference between single-end and paired-end mode.  
 
-    If <b>--goann flag</b> is used during ChIP-AP call, <b>23_go_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_annotated.tsv</b> that contains the following gene ontology terms based on each peak’s nearest gene:
+    If <b>--goann flag</b> is used during CaRAS call, <b>23_go_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_annotated.tsv</b> that contains the following gene ontology terms based on each peak’s nearest gene:
 
     * Biological Process
     * Molecular Function
     * Cellular Component
 
-    If <b>--pathann</b> flag is used during ChIP-AP call, <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_pathway_annotated.tsv</b> that contains the following known pathways terms based on each peak’s nearest gene:  
+    If <b>--pathann</b> flag is used during CaRAS call, <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_pathway_annotated.tsv</b> that contains the following known pathways terms based on each peak’s nearest gene:  
 
     * Interaction with Common Protein
     * Somatic Mutations (COSMIC)
@@ -462,7 +462,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     * Pathway (BIOCYC)
     * Pathway (pathwayInteractionDB)  
 
-    If both <b>--goann</b> flag and <b>--pathann</b> flag are used during ChIP-AP call, both <b>23_go_annotation_script.sh</b> and <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_pathway_annotated.tsv</b> that contains all the information that are gained by running the two scripts one after another:  
+    If both <b>--goann</b> flag and <b>--pathann</b> flag are used during CaRAS call, both <b>23_go_annotation_script.sh</b> and <b>23_pathway_annotation_script.sh</b> will be executed, and generates <b>[setname]_all_peaks_go_pathway_annotated.tsv</b> that contains all the information that are gained by running the two scripts one after another:  
 
     * Biological Process
     * Molecular Function
@@ -481,29 +481,29 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
 29. <b>(Optional) Downstream analysis: Motif enrichment analysis with HOMER.</b> Genomic sequences are extracted based on the coordinates of the peaks in consensus (six peak callers overlap), union (all called peaks), or both peak lists. HOMER performs analysis to identify specific DNA sequence motifs to which the experimented protein(s) have binding affinity towards. For the sake of processing speed, HOMER utilizes cumulative binomial distribution to calculate motif enrichment by default. However, by utilizing CaRAS custom setting table, user may choose to utilize cumulative hypergeometric distribution, which describes motif enrichment problem more accurately. Besides the typically performed calculations for de novo motifs discovery, HOMER also calculates the enrichment scores of the known motifs in HOMER motifs database. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_55.png> 
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_55.png> 
 
     <b>How does it look like?</b> After <b>24_homer_motif_enrichment_[#]_overlap_script.sh</b> had been executed, the folder: <b>24_homer_motif_enrichment</b> will contain these folders and files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_56.png>  
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_56.png>  
 
     In bulk analysis, the is only one peak list after peak processing, in which all samples were regarded as replicates within the same population or group. This will then generate one set of motif enrichment analysis result for each peak set (above figures). In single-cell analysis, samples were segregated into several groups, and peak list from every sample was combined into a single file according to the grouping. This will instead generate multiple sets of motif enrichment analysis result for each peak set, one set for each group (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_57.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_57.png>
 
     All six <b>24_homer_motif_enrichment_[#]_overlap_script.sh scripts</b> (where # = 1 - 6; left figure) will be generated but only selected ones will be executed (based on the argument given through the <b>--homer_motif</b> flag), and will generate <b>HOMER findMotifsGenome.pl</b> output folders and files as depicted by the right figure.
 
 25. <b>(Optional) Downstream analysis: Motif enrichment analysis with MEME.</b> Genomic sequences are extracted based on the coordinates of the peaks in consensus (six peak callers overlap), union (all called peaks), or both peak lists. With or without control sequences extracted from random genomic sequences, MEME performs analysis to identify specific DNA sequence motifs to which the experimented protein(s) have binding affinity towards. By utilizing separate dedicated modules included in MEME suite, MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering in one go, providing a comprehensive picture of the DNA motifs that are enriched in the extracted sequences. MEME-ChIP performs two complementary types of de novo motif discovery: weight matrix–based discovery for high accuracy, and word-based discovery for high sensitivity. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_58.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_58.png>
 
     <b>How does it look like?</b> After <b>25_meme_motif_enrichment_[#]_overlap_script.sh</b> had been executed, the folder: <b>25_meme_motif_enrichment</b> will contain these folders and files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_59.png> 
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_59.png> 
 
     In bulk analysis, the is only one peak list after peak processing, in which all samples were regarded as replicates within the same population or group. This will then generate one set of motif enrichment analysis result for each peak set (above figures). In single-cell analysis, samples were segregated into several groups, and peak list from every sample was combined into a single file according to the grouping. This will instead generate multiple sets of motif enrichment analysis result for each peak set, one set for each group (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_60.png> 
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_60.png> 
 
     All six <b>25_meme_motif_enrichment_[#]_overlap_script.sh</b> scripts (where # = 1 - 6; left figure) will be generated but only selected ones will be executed (based on the argument given through the <b>--meme_motif</b> flag), and will generate <b>MEME-ChIP</b> output folders and files as depicted by the right figure.
     
@@ -520,9 +520,9 @@ Sometimes, unlike what the file or channel name suggests, you might find errors 
 
 The example contents inside folder <b>/logs</b> can be seen below:  
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/output_61.png>  
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_61.png>  
 
-All these outputs are recorded for your convenience in troubleshooting and error reporting. Do open and read these files to see what’s happening with your program. After you spot the potential problem, you can either post the logged error message in our GitHub - issues (https://github.com/JSuryatenggara/ChIP-AP/issues), or go hit Google search if you think the problem is simple and quick enough to figure out yourself.
+All these outputs are recorded for your convenience in troubleshooting and error reporting. Do open and read these files to see what’s happening with your program. After you spot the potential problem, you can either post the logged error message in our GitHub - issues (https://github.com/JSuryatenggara/CaRAS/issues), or go hit Google search if you think the problem is simple and quick enough to figure out yourself.
 
 <br>
 
@@ -888,14 +888,14 @@ This file summarizes the assignment of the files (IP sample or control, read 1 o
 <br>
 
 ### Pipeline Run Command
-Contains the input command line that was used to call the pipeline in a text file: [filename]_command_line.txt in the output save folder. This is useful for documentation of the run, and for re-running of the pipeline after a run failure or some tweaking if need be.
+Contains the input command line that was used to call the pipeline in a text file: [setname]_command_line.txt in the output save folder. This is useful for documentation of the run, and for re-running of the pipeline after a run failure or some tweaking if need be.
 
     caras.py --mode paired --ref [genome_build] --genome [path_to_computed_genome_folders] --output [full_path_to_output_save_folder] --setname [dataset name] --sample_table [path_to_sample_table_file] --custom_setting_table [path_to_setting_table_file].tsv --motif [path_to_known_motif_file] --fcmerge --goann --pathann --deltemp --thread [#_of_threads_to_use] --run
 
 <br>
 
 ### Sample Table
-Contains the full path of each input ChIP and control sample in the pipeline run in a tab-separated value file: [filename]_sample_table.tsv in the output save folder in CaRAS sample table format. This is useful for documentation of the run, and for re-running of the pipeline after a run failure or some tweaking if need be. Below is an example of sample table file content (header included), given paired-end samples with two ChIP replicates and two control replicates:
+Contains the full path of each input ChIP and control sample in the pipeline run in a tab-separated value file: [setname]_sample_table.tsv in the output save folder in CaRAS sample table format. This is useful for documentation of the run, and for re-running of the pipeline after a run failure or some tweaking if need be. Below is an example of sample table file content (header included), given paired-end samples with two ChIP replicates and two control replicates:
 
 | chip_read_1 | chip_read_2 | ctrl_read_1 | ctrl_read_2 |
 |-|-|-|-| 
@@ -916,7 +916,7 @@ As in its predecessor, ChIP-AP, the cornerstone of CaRAS’s functionality is th
 
 The structure of the settings table is simple. It is a 2-column tab-separated value file with the names of the programs on the 1st column, and the necessary flags required or changed in the 2nd column. If making your own custom table, then the 1st column below must be copied as-is and not changed. These 2 columns together, list the flags and argument values for each program used in the pipeline.
 
-When CaRAS is run, a copy of the used settings table is saved as a table file: [filename]_ setting_table.tsv in the output save folder. If you have a custom settings table made and provided it as input, then CaRAS will make a 2nd copy of this table in the same output save folder. This decision is made as it is useful documentation of the run performed. This file is also useful for re-running of the pipeline after run failure or some tweaking if necessary. If submitting an issue request on GitHub, you must provide us your settings table used as well as all other requested information. See GitHub for details regarding this.
+When CaRAS is run, a copy of the used settings table is saved as a table file: [setname]_ setting_table.tsv in the output save folder. If you have a custom settings table made and provided it as input, then CaRAS will make a 2nd copy of this table in the same output save folder. This decision is made as it is useful documentation of the run performed. This file is also useful for re-running of the pipeline after run failure or some tweaking if necessary. If submitting an issue request on GitHub, you must provide us your settings table used as well as all other requested information. See GitHub for details regarding this.
 
 <u>We consider the dissemination of the information of this file as vital and essential along with results obtained. The table can be included as a supplemental table in a manuscript or can be included as a processed data file when submitting data to GEO – either way, the information of this file must be presented when publishing data.</u>
 
