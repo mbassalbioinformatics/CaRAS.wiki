@@ -95,13 +95,13 @@
 
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_15.png>
 
-<b>How does it look like?</b> After <b>06_bwa_mem_aligning_script.sh</b> had been executed, the folder: <b>06_bwa_mem_aligning</b> will contain files which are the reads aligned to the reference organism genome (marked by the extension: <b>.aligned.bam</b>), and to the normalization organism genome (marked by the extension: <b>.normapped.bam*</b>), just like below:
+    <b>How does it look like?</b> After <b>06_bwa_mem_aligning_script.sh</b> had been executed, the folder: <b>06_bwa_mem_aligning</b> will contain files which are the reads aligned to the reference organism genome (marked by the extension: <b>.aligned.bam</b>), and to the normalization organism genome (marked by the extension: <b>.normapped.bam*</b>), just like below:
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_16.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_16.png>
 
-In case of paired-end sequencing, first reads (R1) and second reads (R2), which are in separated files prior to this alignment step, are now aligned into the same reference genome (and normalization organism genome*), and thus no longer separated in two different files. Paired-end files are processed in pairs by <b>bwa mem. There should be one aligned reads file (<b>.aligned.bam</b>), or two* aligned reads files (<b>.aligned.bam</b> and <b>.normapped.bam*</b>), for each processed single-end, or for every two processed paired-end quality-trimmed reads file from folder <b>04_quality_trimming</b>. For every <b>.bam</b> file, an index file (<b>.bam.bai</b>) is generated to assist with subsequent processes downstream. These files will be deleted at the end of <b>06_bwa_mem_aligning_script.sh</b> execution if --deltemp flag is used on CaRAS call.
+    In case of paired-end sequencing, first reads (R1) and second reads (R2), which are in separated files prior to this alignment step, are now aligned into the same reference genome (and normalization organism genome*), and thus no longer separated in two different files. Paired-end files are processed in pairs by <b>bwa mem. There should be one aligned reads file (<b>.aligned.bam</b>), or two* aligned reads files (<b>.aligned.bam</b> and <b>.normapped.bam*</b>), for each processed single-end, or for every two processed paired-end quality-trimmed reads file from folder <b>04_quality_trimming</b>. For every <b>.bam</b> file, an index file (<b>.bam.bai</b>) is generated to assist with subsequent processes downstream. These files will be deleted at the end of <b>06_bwa_mem_aligning_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
-* *Only when CaRAS is instructed to normalize the aligned reads
+    * *Only when CaRAS is instructed to normalize the aligned reads
 
 12. <b>Alignment score quality filtering</b>. Performed by samtools view. This filter (if set) will remove all reads with alignment score (MAPQ) below a user defined threshold. Reads with suboptimal fit into the genome and/or reads with multiple ambiguous mapped locations can easily be excluded from the reads file using this filter step also. To disable MAPQ filtering, simply remove all flags from the settings table for this step.  
 
@@ -141,13 +141,13 @@ In case of paired-end sequencing, first reads (R1) and second reads (R2), which 
 
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_23.png>  
 
-<b>How does it look like?</b> After <b>08_results_script.sh</b> had been executed, the folder: <b>08_results</b> will contain all these sorted reads files (marked by the extension: <b>.bam</b>), a couple merged sorted reads files (marked by the extension: <b>_merged.bam</b>), indices to all the sorted reads files (marked by the extension: <b>.bam.bai</b>), the same sorted reads files re-sorted by name (marked by the extension: <b>.namesorted.bam</b>), BigWig files of all the sorted reads files (marked by the extension: <b>.bw</b>), bedgraph files of all the sorted reads files (marked by the extension: <b>.bdg</b>), fingerprint plot files of all the sorted reads files (in its own folder: <b>fingerprint_plots</b>; marked by the extension: <b>.png</b> and <b>.svg</b>), and all the log files from all the program calls by <b>08_results_script.sh</b>.
+    <b>How does it look like?</b> After <b>08_results_script.sh</b> had been executed, the folder: <b>08_results</b> will contain all these sorted reads files (marked by the extension: <b>.bam</b>), a couple merged sorted reads files (marked by the extension: <b>_merged.bam</b>), indices to all the sorted reads files (marked by the extension: <b>.bam.bai</b>), the same sorted reads files re-sorted by name (marked by the extension: <b>.namesorted.bam</b>), BigWig files of all the sorted reads files (marked by the extension: <b>.bw</b>), bedgraph files of all the sorted reads files (marked by the extension: <b>.bdg</b>), fingerprint plot files of all the sorted reads files (in its own folder: <b>fingerprint_plots</b>; marked by the extension: <b>.png</b> and <b>.svg</b>), and all the log files from all the program calls by <b>08_results_script.sh</b>.
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_24.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_24.png>
 
-The sorted <b>.bam</b> files will be normalized if CaRAS is instructed to perform aligned reads normalization which results in <b>.normalized.bam</b>. Otherwise, the .bam file will simply be copy-pasted into <b>.normalized.bam</b> for filename consistency for subsequent processes. The important thing to note here: the fingerprint plots (<b>.svg</b> and <b>.png</b>), normalized BigWig (<b>.normalized.bw</b>) files, bedgraph (<b>.normalized.bdg</b>) files, <b>.namesorted.bam</b> files, and all their merged counterparts and associated index files are generated after the normalization, and thus, also commensurate to the normalization. 
+    The sorted <b>.bam</b> files will be normalized if CaRAS is instructed to perform aligned reads normalization which results in <b>.normalized.bam</b>. Otherwise, the .bam file will simply be copy-pasted into <b>.normalized.bam</b> for filename consistency for subsequent processes. The important thing to note here: the fingerprint plots (<b>.svg</b> and <b>.png</b>), normalized BigWig (<b>.normalized.bw</b>) files, bedgraph (<b>.normalized.bdg</b>) files, <b>.namesorted.bam</b> files, and all their merged counterparts and associated index files are generated after the normalization, and thus, also commensurate to the normalization. 
 
-To view and analyze the read distribution of your peaks, load the BigWig files (<b>.bw</b>) into the the program: <b>IGV</b>. To view and evaluate your ChIP experiment DNA pulldown efficiency, open the <b>.png</b> or <b>.svg</b> using any supporting image viewer program.
+    To view and analyze the read distribution of your peaks, load the BigWig files (<b>.bw</b>) into the the program: <b>IGV</b>. To view and evaluate your ChIP experiment DNA pulldown efficiency, open the <b>.png</b> or <b>.svg</b> using any supporting image viewer program.
 
 18. <b>Aligned reads quality assessment</b>. Processed by FastQC. Quality assessment is performed to check for the alignment efficiency, such as how many reads failed to be mapped. Assessment results are saved as reports. 
 
@@ -161,7 +161,8 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
 19. <b>Peak calling</b>. The same track of aligned reads is scanned for potential protein-DNA binding sites. The process returns a list of enriched regions in various formats.  
     
-    <b>MACS</b>  
+    <b>MACS</b>
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_27.png>  
 
     <b>How does it look like?</b> After <b>11_macs2_peak_calling_script.sh</b> had been executed, the folder: <b>11_macs2_peak_calling</b> will contain all these files, just like below:  
@@ -187,6 +188,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>GEM</b>
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_29.png>
 
     <b>How does it look like?</b> After <b>12_gem_peak_calling_script.sh</b> had been executed, the folder: <b>12_gem_peak_calling</b> will contain all these files, just like below:  
@@ -221,6 +223,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>HOMER</b>  
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_31.png>  
 
     <b>How does it look like?</b> After <b>13_homer_peak_calling_script.sh</b> had been executed, the folder: <b>13_homer_peak_calling</b> will contain all these files, just like below:  
@@ -229,8 +232,8 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).  
 
-    The </b>HOMER.peaks</b> file which ChIP-AP utilizes, has the following columns:  
 
+    The </b>HOMER.peaks</b> file which ChIP-AP utilizes, has the following columns:  
     1. <b>PeakID</b> - Unique name for each peak
     2. <b>chr</b> - Chromosome where peak is located
     3. <b>start</b> - Starting position of peak
@@ -249,6 +252,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>Genrich</b>
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_33.png>
 
     <b>How does it look like</b>? After <b>14_genrich_peak_calling_script.sh</b> had executed, the folder: <b>14_genrich_peak_calling</b> will contain all these files, just like below:  
@@ -257,8 +261,8 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
-    The <b>.narrowPeak</b> file which CaRAS utilizes, has the following columns:
 
+    The <b>.narrowPeak</b> file which CaRAS utilizes, has the following columns:
     1. <b>chrom</b> - Name of the chromosome (or contig, scaffold, etc.).
     2. <b>chromStart</b> - The starting position of the feature in the chromosome or scaffold. The first base in a chromosome is numbered 0.
     3. <b>chromEnd</b> - The ending position of the feature in the chromosome or scaffold.The chromEnd base is not included in the display of the feature. For example, the first 100 bases of a chromosome are defined as chromStart=0, chromEnd=100, and span the bases numbered 0-99.
@@ -271,7 +275,8 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     10. <b>peak</b> - Point-source called for this peak; 0-based offset from chromStart. Use -1 if no point-source called.  
 
     <br>
-    <b>SICER2</b>
+    <b>SEACR</b>
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_35.png>
 
     <b>How does it look like?</b> After <b>15_seacr_peak_calling_script.sh</b> had been executed, the folder: <b>15_seacr_peak_calling</b> will contain all these files, just like below:
@@ -281,6 +286,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
     SEACR generates output file which naming is based on the peak calling mode used (with relaxed or stringent thresholding). The example shown here is when SEACR is used with the default settings (relaxed thresholding). Stringent thresholding is not needed due to the fact that the other five peak callers are already at work in tackling potential false positives. 
+
 
     The .[relaxed / stringent].bed file which CaRAS utilizes, has the following columns:
     1.	<b>Chromosome</b>
@@ -292,6 +298,7 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     <br>
     <b>SICER2</b>
+
     <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_37.png>  
 
     <b>How does it look like?</b> After <b>16_sicer2_peak_calling_script.sh</b> had been executed, the folder: <b>16_sicer2_peak_calling</b> will contain all these files, just like below:  
@@ -300,8 +307,8 @@ To view and analyze the read distribution of your peaks, load the BigWig files (
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (top figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (bottom figure).
 
-    SICER2 generates multiple output files as follows:  
 
+    SICER2 generates multiple output files as follows:
     * <b>[setname]_chip_merged-W*-G*-.scoreisland</b>: delineation of significant islands controlled by E- value of 1000. It is in “chrom start end score” format.
     * <b>[setname]_chip_merged-W*-normalized.wig</b>: wig file that can be used to visualize the windows generated by SICER2. Read count is normalized by library size per million.
     * <b>[setname]_chip_merged-W*-G*-islands-summary</b>: summary of all candidate islands with their statistical significance. It is a tab-separated-values file that has the following columns format: <b>chrom, start, end, ChIP_island_read_count, CONTROL_island_read_count, p_value, fold_change, FDR_threshold</b>.
