@@ -7,18 +7,18 @@ A reminder again about the installation requirements.  In terms of storage space
 <br>
 
 ### Prerequisite Installation
-Before installing ChIP-AP, you need to make sure that Anaconda 3 is installed. There are thorough guides online but we will cover the basic steps here.
+Before installing CaRAS, you need to make sure that Anaconda 3 is installed. There are thorough guides online but we will cover the basic steps here.
 
 1. Firstly, in your web-browser of choice, search for “anaconda3 individual install”.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_1.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_1.png>
     
 <br>
 
 2. Download the right installer for your system (should be a 64-bit linux installation) and save it in your Downloads folder (a) → (b) → (c).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_2.png>
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_3.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_2.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_3.png>
     
 <br>
 
@@ -26,19 +26,19 @@ Before installing ChIP-AP, you need to make sure that Anaconda 3 is installed. T
     
     So, open up the file explorer (a) by clicking the right icon.  Navigate to “Downloads” (b), and right mouse click on the white space of the folder.  Next select “Open in Terminal” (c).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_4.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_4.png>
     
 <br>
     
 4. The following terminal window should now appear:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_5.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_5.png>
     
 <br>
 
 5. Next, type the following command:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_6.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_6.png>
 
     Where the filename entered after “bash” is the exact same filename as the 1.3 downloaded from anaconda. For ease of writing, you can write “bash Ana” and then press the TAB key on your keyboard and the terminal should auto-complete the rest of the filename for you – so you don’t have to do it manually. Once done, press ENTER.
     
@@ -46,17 +46,17 @@ Before installing ChIP-AP, you need to make sure that Anaconda 3 is installed. T
 
 6. Press ENTER to view the license agreement which you must agree to for installation to proceed. To progress through each page of the agreement press the SPACE bar - read it, if you want.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_7.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_7.png>
 
     Once you get to the end, you must type “yes” in full and press ENTER.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_8.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_8.png>
     
 <br>
 
 7. Next, you will be asked where to install anaconda3. Unless you are an advanced user and know how to configure anaconda properly, accept defaults and press ENTER again.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_9.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_9.png>
 
     Anaconda will then go ahead and install itself. This will take a few minutes.
     
@@ -64,7 +64,7 @@ Before installing ChIP-AP, you need to make sure that Anaconda 3 is installed. T
 
 8. When complete, you will be asked to initialize Anaconda3, type “yes” and press ENTER.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_10.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_10.png>
     
 <br>
 
@@ -80,27 +80,27 @@ Our recommendation is as follows - in your home directory, create a new folder n
 
     Also, while you’re at it, download the pre-configured genome folders required for CaRAS from (https://www.dropbox.com/scl/fi/ozrsp9se9t11c1m6t59gv/genomes.zip). Unzip the file and folders and put them in a “genomes” folder.  They are required for running CaRAS successfully.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_11.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_11.png>
     
 <br>
 
 2. Make sure you unzip everything and your folder structure looks similar to the following:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_12.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_12.png>
     
 <br>
 
 3. Next, right mouse-click on the white-space of the folder, and pull up the context menu, and click on “Open in Terminal” to bring up a new terminal window:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_13.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_13.png>
     
 <br>
 
 4. Now to install CaRAS and its dependencies, from within the extracted folder, type these following commands and press ENTER:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_14.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_14.png>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_15.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_15.png>
     
 <br>
 
@@ -108,19 +108,19 @@ Our recommendation is as follows - in your home directory, create a new folder n
     
     The first question asked is whether you want to install CaRAS in its own environment.  This is so CaRAS will sit in its own contained “capsule” and won’t be affected by other installed programs and so this will ensure that all the dependencies of CaRAS will be correct and met all the time.  So, we highly recommend this option.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_16.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_16.png>
 
     If you answer “N”, then CaRAS will be installed in the base environment along with its dependencies.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_17.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_17.png>
 
     If you answer “Y”, you will be asked to name the environment and then press ENTER.  A confirmation statement will be printed for you to confirm with an additional ENTER press.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_18.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_18.png>
 
     Take note of the environment name you set (we will refer to it in step 2.6 as xxxxx).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_19.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_19.png>
 
     The installation will take a while to run as a lot of packages will need to be installed, so this is highly dependent on your internet and CPU speeds as to how long it will take.
     
@@ -128,17 +128,17 @@ Our recommendation is as follows - in your home directory, create a new folder n
 
 6. Once the installation completes, open up the terminal. If you setup CaRAS in an environment in step 2.5, you will need to type the following command (below) where xxxxx is the name of the environment as you defined in step 2.5 before running CaRAS <i><u>EVERYTIME</u></i>. Otherwise, this command isn’t necessary.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_20.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_20.png>
 
     If the anaconda environment you assigned in step 2.5 is successfully installed, the terminal will now enter the said environment (shown in the terminal screen below). Any command you run in this terminal screen will make use of everything installed within this environment.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_21.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_21.png>
     
 <br>
 
 7. Perform a test to see if CaRAS is properly installed by only typing the script name and press ENTER. If you see a display like below, then CaRAS is ready to go (disclaimer: this does not confirm that every single constituent programs involved in CaRAS run is properly installed. Such test is performed when CaRAS normal run with all the required arguments provided).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_22.png>
+    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_22.png>
 
 8. To use CaRAS using the command line, please refer to the guides (included with CaRAS download from GitHub) for full details on how to setup a run with appropriate flags/parameters (for proficient users).
 
@@ -152,10 +152,10 @@ Ok so now that everything is set up to run CaRAS each time is relatively simple.
 
 If you setup CaRAS in its own environment then you need to write the following command first:
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_23.png>
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_23.png>
     
 Where xxxxx is the name of the environment you created in the installation.
 
 The next command you need to write at the command line will start caras depending on what mode you want
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/ChIP-AP/storage/images/linux_24.png>
+<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/linux_24.png>
