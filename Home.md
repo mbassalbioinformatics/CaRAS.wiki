@@ -6,7 +6,7 @@ From here (and on the right) you will find the different guides and tutorials fo
 
 For an overview of CaRAS, refer to our [guide wiki](https://github.com/JSuryatenggara/CaRAS/wiki/CaRAS-Guide).
 
-For <i><b>VERY</b></i>_ detailed documentation of CaRAS's outputs and the inner workings of this beast, refer to the [documentation wiki](https://github.com/JSuryatenggara/CaRAS/wiki/CaRAS-Outputs).
+For <i><b>VERY</b></i>_ detailed documentation of CaRAS's outputs and the inner workings of this beast, refer to the [outputs wiki](https://github.com/JSuryatenggara/CaRAS/wiki/CaRAS-Outputs).
 
 <b><i>Installation instructions for advanced users can be found on the github's [main page](https://github.com/JSuryatenggara/CaRAS).</b></i> Those found here are detailed step-by-step instructions with screenshots for users to set up CaRAS on modern OS'es who require a little extra support to get things running. If you run into issues while installing, this will almost certainly be because of previous configurations that are disrupting the installation process. While it'd be great if we can cater to every installation support request, unfortunately we cant as its only 2 of us and not a team supporting CaRAS. Do your best using Google to find a solution but if you're really stuck drop an issue request and we'll see what we can do to try and sort you out.  
 
