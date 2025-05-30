@@ -1,7 +1,7 @@
 ## CaRAS Graphical Overview
 
 <p align="center">
-<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/caras_workflow_guide.png>
+<img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/caras_workflow_guide.png>
 </p>
 
 <br>
@@ -15,7 +15,7 @@
 
     <b>How does it look like?</b> After this step is done, which is practically the end of your CaRAS processes if you don’t use the --run flag to run the pipeline immediately, you can see within your designated output directory a single folder named based on your --setname:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_1.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_1.png>  
 
     The left figure shows a dataset with narrow peak type, while the right figure shows a dataset with broad peak type. Note that the peak calling module – folder number 12 – is interchangeable between GEM for narrow peak type and SICER2 for broad peaks. This is because of the significant difference between these 2 peak callers in handling the respective datasets. GEM does a great job for TF’s and SICER2 for broad peaks.  
 
@@ -23,21 +23,21 @@
 
 4. <b>Copying, compressing, and renaming of the raw sequencing reads</b>. In the very beginning, CaRAS makes (in the user-designated output folder) a copy of each unaligned sequence reads file (e.g., fastq), compresses them into a gunzipped file (if not already), and renames them with the prepared new name from step “<b>2. Sample recognition and registration</b>”. If the given inputs are aligned reads (bam files), the pipeline starts at step “<b>12. Sorting and indexing of aligned reads files</b>” (see below) and the copying and renaming are taken over by <b>08_results_script.sh</b> where the original bam files are directly sorted and the pipeline proceeds normally from there.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_2.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_2.png>  
 
     <b>How does it look like?</b> After <b>00_raw_data_script.sh</b> had been executed, all reads files in your dataset will have been copied into this folder: <b>00_raw_data</b>, compressed into <b>fq.gz</b>, and renamed into something like the preview below, regardless of your initial filenames, fastq formatting or extensions.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_3.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_3.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. All these <b>fq.gz</b> files will be immediately deleted at the end of 02_deduplicating_script.sh execution if --deltemp flag is used on CaRAS call. We won’t explain how to open and read these <b>fq.gz</b> files, since if you need us to tell you that, you most probably will not be able to make anything out of the contents in there anyway.
 
 5. <b>Raw sequencing reads quality assessment</b>. Performed by FastQC. Reads quality assessment is performed to check for duplicates, adapter sequences, base call scores, etc. Assessment results are saved as reports for user viewing. If the final results are not as expected, its worthwhile to go through the multiple QC steps and track the quality of the data as its processed. If the default QC steps aren’t cleaning up the data adequately, you may need to modify some parameters to be more/less stringent with cleanup. From our testing, our default values seem to do a faily adequate job though for most datasets.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_4.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_4.png>  
 
    <b>How does it look like?</b> After <b>01_raw_reads_quality_control_script.sh</b> had been executed, the folder: <b>01_raw_reads_quality_control</b> will contain all these quality assessment reports for every raw reads file in folder <b>00_raw_data</b>, just like below:  
     
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_5.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_5.png>  
 
     The left figure shows a single-end dataset with four ChIP samples and three control samples. The right figure shows a paired-end dataset with two ChIP samples and two control samples, in which every sample consists of two files: the first read (R1), and the second read (R2).  
 
@@ -45,41 +45,41 @@
 
 6. <b>Deduplication of reads</b>. Performed by clumpify from BBMap package. Necessary command line argument is given to clumpify in order to remove optical duplicates and tile-edge duplicates from the reads file in addition to PCR duplicates. Optimization of file compression is also performed by clumpify during deduplication process, in order to minimize storage space and speed up reads file processing.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_6.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_6.png>  
 
     <b>How does it look like?</b> After <b>02_deduplicating_script.sh</b> had been executed, the folder: <b>02_deduplicating</b> will contain all these deduplicated reads files (marked by the extension: <b>.deduped.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_7.png>   
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_7.png>   
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one deduplicated file for each processed raw reads file from folder <b>00_raw_data</b>. Paired-end files are processed in pairs by <b>clumpify</b>. All these <b>deduped.fq.gz</b> files will be deleted at the end of <b>02_deduplicating_script.sh</b> execution if --deltemp flag is used on CaRAS call. 
 
 7. <b>Adapter trimming of reads</b>. Performed by BBDuk from BBMap package. BBDuk scans every read for adapter sequence, based on the reference list adapters given in the command line argument. The standard BBDuk adapter sequence reference list ‘adapter.fa’ is be used as a default in the pipeline. Any sequencing adapter present in the reads is removed. Custom adapter sequence can be used whenever necessary or by modifying the adapter.fa file with your new sequences.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_8.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_8.png>  
 
     <b>How does it look like?</b> After <b>03_adapter_trimming_script.sh</b> had been executed, the folder: <b>03_adapter_trimming</b> will contain all these adapter-trimmed reads files (marked by the extension: <b>.adaptertrimmed.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_9.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_9.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one adapter-trimmed file for each processed deduplicated reads file from folder <b>02_deduplicating</b>. Paired-end files are processed in pairs by <b>bbduk</b>. All these <b>adaptertrimmed.fq.gz</b> files will be deleted at the end of <b>03_adapter_trimming_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
 8. <b>Quality trimming of reads</b>. Performed by trimmomatic. Trimmomatic scans every read trims low quality base calls from reads. Additionally, it scans with a moving window along the read and cuts the remainder of the read when the average quality of base calls within the scanning window drops below the set threshold. Finally, it discards the entirety of a read of it gets too short post-trimming for alignment to reference genome, minimizing the chance of reads being multi-mapped to multiple genomic locations.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_10.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_10.png>  
 
     <b>How does it look like?</b> After <b>04_quality_trimming_script.sh</b> had been executed, the folder: <b>04_quality_trimming</b> will contain all these quality-trimmed reads files (marked by the extension: <b>.qualitytrimmed.fq.gz</b>), just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_11.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_11.png>  
 
     In case of paired-end dataset, every sample has of two files: first read (R1) second read (R2), as opposed to only one in single-end dataset. There should be one quality-trimmed file for each processed adapter-trimmed reads file from folder <b>03_adapter_trimming</b>. Paired-end files are processed in pairs by <b>trimmomatic</b>. Unpaired reads are separated (saved into <b>unpaired.fq.gz</b> files) from the paired reads (saved into qualitytrimmed.fq.gz files). Only the paired reads (extension: <b>.qualitytrimmed.fq.gz</b>) are processed further in the pipeline. All these <b>qualitytrimmed.fq.gz</b>  and <b>unpaired.fq.gz</b> files will be immediately deleted at the end of <b>04_quality_trimming_script.sh</b> execution if --deltemp flag is used on CaRAS call.  
 
 9. <b>Pre-processed reads quality assessment</b>. Performed by FastQC. Quality assessment is performed to check for the efficiency of cleanup. Results are saved as reports.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_12.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_12.png>  
 
     <b>How does it look like?</b> After <b>05_preprocessed_reads_quality_control_script.sh</b> had been executed, the folder: <b>05_preprocessed_reads_quality_control</b> will contain all these quality assessment reports for every <b>qualitytrimmed.fq.gz</b> file in folder <b>04_quality_trimming</b>, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_13.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_13.png>  
 
     The left figure shows a single-end dataset with four ChIP samples and three control samples. The right figure shows a paired-end dataset with two ChIP samples and two control samples, in which every sample consists of two files: the first read (R1), and the second read (R2).  
 
@@ -87,17 +87,17 @@
 
 10. <b>Reads alignment to reference genome</b>. Performed by the mem algorithm in BWA aligner. Appropriate genome reference for the sample organism is given as a command line argument. The default genome reference is hg38. Precomputed genome references hg38, hg19, mm9, mm10, mm39, dm6, and sacCer3 are downloaded as part of the CaRAS installation process.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_14.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_14.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 10 and 11 are combined below step 11.
 
 11.	<b>Reads alignment to read normalization organism genome</b>. Performed by the mem algorithm in BWA aligner. Appropriate genome reference for the spiked-in or carry-over DNA source organism is given as a command line argument. CaRAS does not perform read normalization as the correct read normalization organism genome has to be chosen carefully by users based on the CUT&RUN assay. Precomputed genome references sacCer3 and eColiK12 are downloaded as part of the CaRAS installation process.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_15.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_15.png>
 
     <b>How does it look like?</b> After <b>06_bwa_mem_aligning_script.sh</b> had been executed, the folder: <b>06_bwa_mem_aligning</b> will contain files which are the reads aligned to the reference organism genome (marked by the extension: <b>.aligned.bam</b>), and to the normalization organism genome (marked by the extension: <b>.normapped.bam*</b>), just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_16.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_16.png>
 
     In case of paired-end sequencing, first reads (R1) and second reads (R2), which are in separated files prior to this alignment step, are now aligned into the same reference genome (and normalization organism genome*), and thus no longer separated in two different files. Paired-end files are processed in pairs by <b>bwa mem. There should be one aligned reads file (<b>.aligned.bam</b>), or two* aligned reads files (<b>.aligned.bam</b> and <b>.normapped.bam*</b>), for each processed single-end, or for every two processed paired-end quality-trimmed reads file from folder <b>04_quality_trimming</b>. For every <b>.bam</b> file, an index file (<b>.bam.bai</b>) is generated to assist with subsequent processes downstream. These files will be deleted at the end of <b>06_bwa_mem_aligning_script.sh</b> execution if --deltemp flag is used on CaRAS call.
 
@@ -105,45 +105,45 @@
 
 12. <b>Alignment score quality filtering</b>. Performed by samtools view. This filter (if set) will remove all reads with alignment score (MAPQ) below a user defined threshold. Reads with suboptimal fit into the genome and/or reads with multiple ambiguous mapped locations can easily be excluded from the reads file using this filter step also. To disable MAPQ filtering, simply remove all flags from the settings table for this step.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_17.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_17.png>  
 
     <b>How does it look like?</b> After <b>07_MAPQ_filtering_script.sh</b> had been executed, the folder: <b>07_MAPQ_filtering</b> will contain all these MAPQ-filtered reads files (marked by the extension: <b>.mapqfiltered.bam</b>), just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_18.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_18.png>  
 
     Again, note that right here the first reads (R1), and the second reads (R2) had both been aligned into the same reference genome by bwa mem in above, and thus no longer separated in two different files. There should be one MAPQ-filtered reads file here for each processed aligned reads file from folder <b>06_bwa_mem_aligning</b>. All these mapqfiltered.bam files will be deleted at the end of <b>07_MAPQ_filtering_script.sh</b> execution if --deltemp flag is used on CaRAS call.   
 
 13. <b>Sorting and indexing of aligned reads files</b>. Performed by samtools sort and samtools index, which do nothing to the aligned reads files other than sorting and indexing, priming the aligned reads files for further processing.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_19.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_19.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 14. <b>Generation of aligned reads bedgraph files</b>. Performed by bamCoverage from the deeptools package. Generates bedgraph files to serve as inputs for peak calling by SEACR. The generated bedgraph files are normalized based on the number of reads successfully aligned to the read normalization organism genome.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_20.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_20.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 15.	<b>Visualization track generation of aligned reads files</b>. Performed by bamCoverage from the deeptools package. Generates bigwig files for quick and simple visualization of reads distribution along the referenced genome using local tools such as IGV. The Coverage tracks can be uploaded to genome browsers such as UCSC, however a track hub needs to be generated – something CaRAS does not do at this stage.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_21.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_21.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 16.	<b>Normalization of aligned reads files</b>. Performed by a custom script, with the help of samtools view and merge modules. Normalizes all aligned read files (.bam) by multiplying every single aligned read with each respective sample’s scaling factor, determined based on the number of reads in that respective sample which are successfully aligned to the read normalization organism genome. Along with this, the same custom script also accordingly normalizes the bedgraph (.bdg) and BigWig (.bw) files of the same sample.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_22.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_22.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 13, 14, 15, 16, 17 are combined below step 17
 
 17. <b>ChIP pulldown efficiency assessment</b>. Performed by plotFingerprint from the deeptools package, which generates fingerprint plots. These serve as a quality control figure that shows DNA pulldown efficiency of the ChIP experiment. Refer to the appropriate documentation for details. PNG files are provided for easy viewing, SVG files provided if you want to make HQ versions later for publication.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_23.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_23.png>  
 
     <b>How does it look like?</b> After <b>08_results_script.sh</b> had been executed, the folder: <b>08_results</b> will contain all these sorted reads files (marked by the extension: <b>.bam</b>), a couple merged sorted reads files (marked by the extension: <b>_merged.bam</b>), indices to all the sorted reads files (marked by the extension: <b>.bam.bai</b>), the same sorted reads files re-sorted by name (marked by the extension: <b>.namesorted.bam</b>), BigWig files of all the sorted reads files (marked by the extension: <b>.bw</b>), bedgraph files of all the sorted reads files (marked by the extension: <b>.bdg</b>), fingerprint plot files of all the sorted reads files (in its own folder: <b>fingerprint_plots</b>; marked by the extension: <b>.png</b> and <b>.svg</b>), and all the log files from all the program calls by <b>08_results_script.sh</b>.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_24.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_24.png>
 
     The sorted <b>.bam</b> files will be normalized if CaRAS is instructed to perform aligned reads normalization which results in <b>.normalized.bam</b>. Otherwise, the .bam file will simply be copy-pasted into <b>.normalized.bam</b> for filename consistency for subsequent processes. The important thing to note here: the fingerprint plots (<b>.svg</b> and <b>.png</b>), normalized BigWig (<b>.normalized.bw</b>) files, bedgraph (<b>.normalized.bdg</b>) files, <b>.namesorted.bam</b> files, and all their merged counterparts and associated index files are generated after the normalization, and thus, also commensurate to the normalization. 
 
@@ -151,11 +151,11 @@
 
 18. <b>Aligned reads quality assessment</b>. Processed by FastQC. Quality assessment is performed to check for the alignment efficiency, such as how many reads failed to be mapped. Assessment results are saved as reports. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_25.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_25.png>
 
     <b>How does it look like?</b> After <b>09_aligned_reads_quality_control_script.sh</b> had been executed, the folder: <b>09_aligned_reads_quality_control</b> will contain all these quality assessment reports for every <b>.bam</b> file in folder <b>08_results</b>, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_26.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_26.png>  
 
     The <b>.zip</b> files contains the individual components to be compiled for the report so you can ignore those. To read the reports, open the .html files. This file is a multitabular file in which you can evaluate how your alignment to reference genome and filtering based on mapping score affected your overall sequencing reads. Comprehensive as it is, explaining the contents in detail would take a whole new guide by itself. Therefore, in case the report is not enough for you: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/.  
 
@@ -163,11 +163,11 @@
     
     <b>MACS</b>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_27.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_27.png>  
 
     <b>How does it look like?</b> After <b>11_macs2_peak_calling_script.sh</b> had been executed, the folder: <b>11_macs2_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_28.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_28.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -189,11 +189,11 @@
     <br>
     <b>GEM</b>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_29.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_29.png>
 
     <b>How does it look like?</b> After <b>12_gem_peak_calling_script.sh</b> had been executed, the folder: <b>12_gem_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_30.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_30.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -224,11 +224,11 @@
     <br>
     <b>HOMER</b>  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_31.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_31.png>  
 
     <b>How does it look like?</b> After <b>13_homer_peak_calling_script.sh</b> had been executed, the folder: <b>13_homer_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_32.png> 
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_32.png> 
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).  
 
@@ -253,11 +253,11 @@
     <br>
     <b>Genrich</b>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_33.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_33.png>
 
     <b>How does it look like</b>? After <b>14_genrich_peak_calling_script.sh</b> had executed, the folder: <b>14_genrich_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_34.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_34.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -277,11 +277,11 @@
     <br>
     <b>SEACR</b>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_35.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_35.png>
 
     <b>How does it look like?</b> After <b>15_seacr_peak_calling_script.sh</b> had been executed, the folder: <b>15_seacr_peak_calling</b> will contain all these files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_36.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_36.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (left figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (right figure).
 
@@ -299,11 +299,11 @@
     <br>
     <b>SICER2</b>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_37.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_37.png>  
 
     <b>How does it look like?</b> After <b>16_sicer2_peak_calling_script.sh</b> had been executed, the folder: <b>16_sicer2_peak_calling</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_38.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_38.png>
 
     In bulk analysis, samples are regarded as replicates of the same object and peaks are called based on all of them, resulting in one set of called peak list (top figure). In single-cell analysis, samples are regarded as different objects, which results in one set of peak list from every sample (bottom figure).
 
@@ -318,17 +318,17 @@
 
 20. <b>Peaks merging</b>. Performed by a custom script and HOMER’s mergePeaks. The custom script reformats necessary peak caller outputs into HOMER region list format. mergePeaks looks for overlaps between the regions in the four peak caller outputs and lists the merged regions in multiple files based on the peak caller(s) that calls them. These multiple files are then concatenated together into a single regions list file.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_39.png> 
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_39.png> 
 
     <b>How does it look like?</b> After <b>21_peaks_merging_script.sh</b> had executed, the folder: <b>21_peaks_merging</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_40.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_40.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object, generating one set of peak merging results (above figure). In single-cell analysis, samples are regarded as different objects, generating one set of peak merging results from every sample (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_41.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_41.png>
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_42.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_42.png>  
 
     CaRAS takes the input files described above, then generates the four tab-separated-values files <b>MACS2</b>, <b>GEM</b>, <b>HOMER</b>, <b>Genrich</b>, <b>SEACR</b>, and <b>SICER2</b> which are lists of peaks detected by their respective peak caller.  
 
@@ -338,13 +338,13 @@
 
     The resulting multiple <b>21_peaks_merging/[setname]_merged_peaks*</b> files are then concatenated together into a single list file <b>[setname]_all_peaks_concatenated.tsv</b> by <b>22_peaks_processing_script.sh</b> (the subsequent script in the pipeline), and saved in folder <b>22_peaks_processing</b>  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_43.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_43.png>
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 21. <b>Peaks annotation</b>. Performed by annotatePeaks from HOMER package. Each region in the concatenated list is annotated based on its genomic location for the genome specified. The process returns the same list of regions, with each entry row appended with various information pertaining to the gene name, database IDs, category, and instances of motif (if HOMER known motif matrix file is provided to CaRAS), etc.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_44.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_44.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
@@ -352,39 +352,39 @@
 
     In addition, the custom-made script also makes some reformatting and provides additional information necessary for downstream analysis.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_45.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_45.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 23. <b>Peak feature extraction</b>. Performed by a custom script. Only for single-cell analysis. Gene ontology and pathway enrichment analysis are performed on each single cell sample, generating enriched terms ranked lists derived from various available databases. The similarity values between all possible combinations of two samples are calculated based on their distinct enriched terms ranked lists, using the rank-biased overlap (RBO) method, generating a distance matrix. These feature values provide distinctive signature of each sample, which will help unsupervised clustering algorithm to identify, measure, and group all the samples based on GO terms and pathways profile similarity.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_46.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_46.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 24.	<b>Sample clustering</b>. Performed by a custom script. Only for single-cell analysis. Based on the extracted features from the peak feature extraction step, this step projects the generated distance matrix onto a two-dimensional plane using the multidimensional scaling algorithm (MDS). After projection, samples are clustered into groups with spectral clustering. The 2D projection of the distance-based datapoints is visualized, color-labelled accordingly to the group the samples are assigned to, for users to examine whether they are appropriately segregated. When not explicitly provided by the user in the command line, CaRAS determines the optimal number of clusters by finding the eigenvalues and their associated eigen vectors followed by identifying the maximum gap which corresponds to the number of clusters by eigengap heuristic. These groups will be regarded as distinct cell populations and undergo identical but separate downstream analyses. CaRAS’s cluster-based multiple analyses are aimed to provide more accurate and specific results for every different cell population, which is one of the main advantages of single-cell analysis over the typical bulk analysis for DNA-protein interactions.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_47.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_47.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 25. <b>Irreproducibility rate (IDR) calculation</b>. Performed by a custom script plugged to IDR module. Only for bulk analysis. The IDR module compares two different peak sets and assigns to each listed peak in both peak sets an irreproducibility rate (IDR) value based on that peak’s capacity to be recalled by the other peak set. IDR value of each peak listed in the full (union) peak list ([setname]_all_peaks_calculated.tsv) was obtained by pairing it against every individual peak caller sets, followed by calculating the pair-wise -logIDR values, then summing them all up, and finally converting it into a final IDR value. The final IDR value shows the chance of a finding (i.e., the peak) being unable to be reproduced by different peak calling algorithms. This step reprocesses the peak list [setname]_all_peaks_calculated.tsv, augment the table with relevant IDR values, and re-save it under the same file name. For more details about IDR calculation method, see the IDR module documentation.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_48.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_48.png>  
 
     <b>How does it look like?</b> Detailed output preview of step 20, 21, 22, 23, and 24 are combined below step 24
 
 26. <b>Peak statistics summary</b>. Performed by a custom script designed for quality assessment of called peaks. Returns a summary text file containing information pertaining to the peak read depth, peak fold enrichment, known motif hits, and positive peak hits (based on known motif presence), in each peak set along the continuum between single peak callers and the absolute consensus of all four peak callers.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_49.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_49.png>  
 
     <b>How does it look like?</b> After <b>22_peaks_processing_script.sh</b> had executed, the folder: <b>22_peaks_processing</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_50.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_50.png>  
 
     In bulk analysis, samples are regarded as replicates of the same object, generating one set of peak processing results (above figures). In single-cell analysis, samples are regarded as different objects, generating one set of peak processing results from every sample (below figures), on top of other clustering-replated files that lead to the different sample grouping.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_51.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_51.png>
 
     In bulk analysis, the end of step 20 concatenates all peak caller combinations peak list files into one file: <b>[setname]_all_peaks_concatenated.tsv</b>, followed by annotation in step 21 that generates the file: <b>[setname]_all_peaks_annotated.tsv</b>, followed by fold change and IDR calculation in step 22 and 25 that generates the file: <b>[setname]_all_peaks_calculated.tsv</b>. Step 26 reads the resulting file <b>[setname]_all_peaks_calculated.tsv</b> and generates a statistics summary file <b>[setname]_peak_caller_combinations_statistics.tsv</b>.
 
@@ -443,15 +443,15 @@
 
 27. <b>(Optional) Downstream analysis: Gene ontology enrichment</b>. Each peak in the concatenated list is appended with all the gene ontology terms associated with its gene annotation. The gene ontology terms are derived from biological processes, molecular functions, and cellular compartments databases. This enables list filtering based on the gene ontology terms of the study’s interest. Due to the high verbosity of the results, and thus large file sizes, this step is omitted from single-cell analysis.  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_52.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_52.png>
 
 28. <b>(Optional) Downstream analysis: Pathway enrichment</b>. Each peak in the concatenated list is appended with all the related biological pathways associated with its gene annotation. The biological pathway terms are derived from KEGG, SMPDB, Biocyc, Reactome, Wikipathways, and pathwayInteractionDB databases. This enables list filtering based on the biological pathways of the study’s interest. Additionally, this analysis also adds other terms pertaining to known interactions with common proteins and known gene mutations found in malignant cases, derived from common protein interaction and COSMIC databases, respectively. Due to the high verbosity of the results, and thus large file sizes, this step is omitted from single-cell analysis.
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_53.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_53.png>
 
     <b>How does it look like?</b> After <b>23_go_annotation_script.sh</b> had executed, the folder: <b>23_supplementary_annotations</b> will contain all these files, just like below:  
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_54.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_54.png>
 
     There is no output files difference between single-end and paired-end mode.  
 
@@ -488,29 +488,29 @@
 
 29. <b>(Optional) Downstream analysis: Motif enrichment analysis with HOMER.</b> Genomic sequences are extracted based on the coordinates of the peaks in consensus (six peak callers overlap), union (all called peaks), or both peak lists. HOMER performs analysis to identify specific DNA sequence motifs to which the experimented protein(s) have binding affinity towards. For the sake of processing speed, HOMER utilizes cumulative binomial distribution to calculate motif enrichment by default. However, by utilizing CaRAS custom setting table, user may choose to utilize cumulative hypergeometric distribution, which describes motif enrichment problem more accurately. Besides the typically performed calculations for de novo motifs discovery, HOMER also calculates the enrichment scores of the known motifs in HOMER motifs database. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_55.png> 
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_55.png> 
 
     <b>How does it look like?</b> After <b>24_homer_motif_enrichment_[#]_overlap_script.sh</b> had been executed, the folder: <b>24_homer_motif_enrichment</b> will contain these folders and files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_56.png>  
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_56.png>  
 
     In bulk analysis, the is only one peak list after peak processing, in which all samples were regarded as replicates within the same population or group. This will then generate one set of motif enrichment analysis result for each peak set (above figures). In single-cell analysis, samples were segregated into several groups, and peak list from every sample was combined into a single file according to the grouping. This will instead generate multiple sets of motif enrichment analysis result for each peak set, one set for each group (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_57.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_57.png>
 
     All six <b>24_homer_motif_enrichment_[#]_overlap_script.sh scripts</b> (where # = 1 - 6; left figure) will be generated but only selected ones will be executed (based on the argument given through the <b>--homer_motif</b> flag), and will generate <b>HOMER findMotifsGenome.pl</b> output folders and files as depicted by the right figure.
 
 25. <b>(Optional) Downstream analysis: Motif enrichment analysis with MEME.</b> Genomic sequences are extracted based on the coordinates of the peaks in consensus (six peak callers overlap), union (all called peaks), or both peak lists. With or without control sequences extracted from random genomic sequences, MEME performs analysis to identify specific DNA sequence motifs to which the experimented protein(s) have binding affinity towards. By utilizing separate dedicated modules included in MEME suite, MEME-ChIP performs de novo motif discovery, motif enrichment analysis, motif location analysis and motif clustering in one go, providing a comprehensive picture of the DNA motifs that are enriched in the extracted sequences. MEME-ChIP performs two complementary types of de novo motif discovery: weight matrix–based discovery for high accuracy, and word-based discovery for high sensitivity. 
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_58.png>
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_58.png>
 
     <b>How does it look like?</b> After <b>25_meme_motif_enrichment_[#]_overlap_script.sh</b> had been executed, the folder: <b>25_meme_motif_enrichment</b> will contain these folders and files, just like below:
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_59.png> 
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_59.png> 
 
     In bulk analysis, the is only one peak list after peak processing, in which all samples were regarded as replicates within the same population or group. This will then generate one set of motif enrichment analysis result for each peak set (above figures). In single-cell analysis, samples were segregated into several groups, and peak list from every sample was combined into a single file according to the grouping. This will instead generate multiple sets of motif enrichment analysis result for each peak set, one set for each group (below figures).
 
-    <img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_60.png> 
+    <img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_60.png> 
 
     All six <b>25_meme_motif_enrichment_[#]_overlap_script.sh</b> scripts (where # = 1 - 6; left figure) will be generated but only selected ones will be executed (based on the argument given through the <b>--meme_motif</b> flag), and will generate <b>MEME-ChIP</b> output folders and files as depicted by the right figure.
     
@@ -527,9 +527,9 @@ Sometimes, unlike what the file or channel name suggests, you might find errors 
 
 The example contents inside folder <b>/logs</b> can be seen below:  
 
-<img src=https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/output_61.png>  
+<img src=https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/output_61.png>  
 
-All these outputs are recorded for your convenience in troubleshooting and error reporting. Do open and read these files to see what’s happening with your program. After you spot the potential problem, you can either post the logged error message in our GitHub - issues (https://github.com/JSuryatenggara/CaRAS/issues), or go hit Google search if you think the problem is simple and quick enough to figure out yourself.
+All these outputs are recorded for your convenience in troubleshooting and error reporting. Do open and read these files to see what’s happening with your program. After you spot the potential problem, you can either post the logged error message in our GitHub - issues (https://github.com/mbassalbioinformatics/CaRAS/issues), or go hit Google search if you think the problem is simple and quick enough to figure out yourself.
 
 <br>
 
@@ -785,7 +785,7 @@ The table below shows the contents of [setname]_all_peaks_go_pathway_annotated.t
 
 All the results are compiled and can be viewed by opening the file homerResults.html in an HTML file viewer such as your internet browser. This file gives you a formatted, organized view of the enriched de novo motifs and all the relevant information, as can be seen below. Additionally, more details can be accessed by simply clicking on the links in the table.
 
-<img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/HOMER_motif_results.png" width="1000">
+<img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/HOMER_motif_results.png" width="1000">
 
 We can see these information listed below from the table:
 
@@ -812,7 +812,7 @@ All the results are compiled and can be viewed by opening the file meme-chip.htm
 
 In datasets where there is an equal number of multiple-replicated ChIP and control samples, CaRAS will have MEME perform a pair-wise motif enrichment analysis. In that case, there will be multiple replicates of motif enrichment results, each one looking like below.
 
-<img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/MEME_motif_results.png" width="1000">
+<img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/MEME_motif_results.png" width="1000">
 
 While the file above gives a more graphical representation of the results, meme-chip also generates another file: summary.tsv, which contains the same information (see below) repackaged in table format suitable for subsequent processing, if needed.
 
@@ -958,7 +958,7 @@ Below is an example of settings table file in its default-setting state:
 <br>
 
 ## Interpreting CaRAS Output
-[Some parts adapted from ChIP-AP manual (https://github.com/JSuryatenggara/ChIP-AP)]. CaRAS does report a fair amount of stuff. If you ran it locally you have a swath of folders and you have no clue what to look for and it’s all confusing. We get that. The reality though it’s very simple to know what to look for to know your experimental run worked and we are going to walk you through that!
+[Some parts adapted from ChIP-AP manual (https://github.com/mbassalbioinformatics/ChIP-AP)]. CaRAS does report a fair amount of stuff. If you ran it locally you have a swath of folders and you have no clue what to look for and it’s all confusing. We get that. The reality though it’s very simple to know what to look for to know your experimental run worked and we are going to walk you through that!
 
 ### Did my analysis work?
 There are a couple of things to look for to answer this question. 1, the fingerprint plot and 2, the venn diagram of the merged peaks. Let's begin…
@@ -967,7 +967,7 @@ There are a couple of things to look for to answer this question. 1, the fingerp
 
     The fingerprint plot tells us how well the enrichment of your samples worked. It is generated by the function from the deeptools package and is generated after the alignment files. As such, the plots are found in the “08_results” folder and are labelled “fingerprint_xxxxx.png/svg.” The PNG files allow you to view them in any image viewer, the SVG files are for opening in Adobe Illustrator or Inkscape to make HQ publication figures later if you need.
 
-    <img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/fingerprint_plot_guide.png" width="500"> 
+    <img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/fingerprint_plot_guide.png" width="500"> 
 
     To interpret the fingerprint plot, (more information can be found on the deeptools documentation site), but put simply, the input control should be a diagonal line as close as possible toward the 1:1 diagonal. Your ChIP sample should have a bend/kink towards the bottom right corner. The greater the separation between the input and the chip sample, the greater the enrichment you will see in the final result (i.e., lots of peaks). If the lines are overlapping, then you will see little enrichment and your experiment didn’t work that well. If you’re sample lines are switched – then you probably switched the sample names and we recommend doing the right thing and repeating the experiment and not simply switch sample names for the sake of a publication.
 
@@ -977,7 +977,7 @@ There are a couple of things to look for to answer this question. 1, the fingerp
 
     In the folder “21_peaks_merging” folder, you will find the “venn.txt” file. This will show you a textual venn diagram of the overlap between the called peaks across all peak callers. To know your experiment worked well, you should see a full list with combinations of all peak callers and relatively large numbers for the consensus peak sets (ie peaks called by multiple peak callers) – this is the ideal case. However, from our experience, there will almost always be 1, maybe 2 peak callers that don’t like a dataset for some reason and so you may find a peak caller performed poorly but the others performed admirably. This is still a good and valid result. 
     
-    <img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/venn_diagram_guide.png" width="500">
+    <img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/venn_diagram_guide.png" width="500">
 
     If you look at this file and only see small number of peaks and little overlap, and only 1 peak caller seems to have dominated peak calling, then likely your experiment didn’t work that great. Just because only 1 peak caller performed well though, doesn’t mean the experiment is a write-off and a failure. It can still be valid and so doing some manual validations on the top fold-change differential peaks by chip-PCR might give you an indication whether there is salvageable data or not. Also if you have other confirmatory experimental evidence then even 1 peak caller getting results is fine. This is why we implemented multiple peak callers, because there are many instances where the signal:noise just creates a mess for most peak callers but generally 1 will be the super-hero of the day in such a situation.
 
@@ -987,11 +987,11 @@ There are a couple of things to look for to answer this question. 1, the fingerp
 
     Open a new blank workbook in excel
 
-    <img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/excel_screenshot_1_guide.png" width="500">
+    <img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/excel_screenshot_1_guide.png" width="500">
     
     In the ribbon at the top, go to “Data”, then select “From Text/CSV”
 
-    <img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/excel_screenshot_2_guide.png" width="500">
+    <img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/excel_screenshot_2_guide.png" width="500">
 
     In the dialog box that opens up, find and open the peaks files “xxxx_all_peaks_calculated.tsv.” Follow all the prompts and keep pressing “Next” / “Proceed” till the end and the file opens. Opening the peak file this way circumvents an issue that Excel constantly makes which is it will interpret some gene names such as OCT1 as a date, when its not. From this file, you can view all the results and data for your analysis. Refer to Interpreting CaRAS Output for the definition of what each column means.
 
@@ -1013,7 +1013,7 @@ There are a couple of things to look for to answer this question. 1, the fingerp
 6. <b>What about the single-cell analysis results? What’s the difference?</b>
     As mentioned before (see section peak feature extraction above), in single-cell analysis, the differences (distance values) between all sample’s extracted features profile are to be projected into a 2D plane and clustered based on the projected their 2D positions to one another. After clustering, the peak lists of all samples which are clustered into a same group will be concatenated into one, namely [setname]_[peakset]_[GO/pathway database]_[group#]_ all_peaks _clustered.tsv. To ascertain that the samples are satisfactorily segregated as expected, user can view the MDS-projected 2D scatter plot, namely [setname]_[peakset]_[GO/pathway database]_Term_Ranking _RBO_Distance_MDS_Spectral_Clustering.png.
 
-    <img src="https://raw.githubusercontent.com/JSuryatenggara/CaRAS/storage/images/spectral_clustering_guide.png" width="500">
+    <img src="https://raw.githubusercontent.com/mbassalbioinformatics/CaRAS/storage/images/spectral_clustering_guide.png" width="500">
 
     Above is an example of MDS-projected 2D plot, showing a good segregation by spectral clustering of 2 different populations with 20 samples each. Besides the fact that spectral clustering works nicely on these samples 2D distribution, this also means that the algorithm of determining the optimal number by maximum eigengap value is accurate (because in this example, the optimal number of clusters was automatically estimated by CaRAS). In cases where the estimation is off (e.g., 3 clusters), users can explicitly state the optimal number of clusters, which is 2 in this case, via --clustnum flag in peak_feature_extractor.py and rerun the script. Beforehand, if the user already knows how many clusters to expect even without looking at the plot above first, users can explicitly state the expected number of clusters via --clustnum in the CaRAS command line.
 
@@ -1026,7 +1026,7 @@ If you use CaRAS in your analysis, please cite us and all the following programs
 
 | Program | Reference |
 |-|-|
-| CaRAS<br>v1.0 | Guide: https://github.com/JSuryatenggara/CaRAS/wiki/CaRAS-Guide<br>Github: https://github.com/JSuryatenggara/CaRAS |
+| CaRAS<br>v1.0 | Guide: https://github.com/mbassalbioinformatics/CaRAS/wiki/CaRAS-Guide<br>Github: https://github.com/mbassalbioinformatics/CaRAS |
 | Python3<br>3.7.x / 3.8.x | We have noted in our testing that there is a change in python 3.8 on macOS in how multi-threading is handled which breaks CaRAS.  As such, for macOS installs you must ensure that ptyhon3.7.x is installed.  If using our installation guides, the provided yml files will ensure all the correct dependencies and requirements are met automatically. |
 | FastQC<br>v0.12.1 | Guide: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/<br>GitHub: https://github.com/s-andrews/FastQC |
 | Clumpify<br>v38.18 (BBmap) | Introduction: https://www.biostars.org/p/225338/<br>Guide: https://jgi.doe.gov/data-and-tools/bbtools/bb-tools-user-guide/clumpify-guide/<br>GitHub: https://github.com/BioInfoTools/BBMap/blob/master/sh/clumpify.sh<br>Citation: https://www.osti.gov/biblio/1241166-bbmap-fast-accurate-splice-aware-aligner
